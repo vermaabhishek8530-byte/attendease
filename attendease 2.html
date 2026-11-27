@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AttendEase</title>
+<style>
+:root{--bg:#f7f7f8;--card:#fff;--tx:#1f2328;--mut:#6b7280;--bd:#e5e7eb;--pri:#2563eb;--pri2:#2563eb;--g:#16a34a;--o:#f59e0b;--r:#ef4444;--sh:0 6px 24px rgba(40,40,100,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111318;--card:#1a1d24;--tx:#e6e8ec;--mut:#9aa1ad;--bd:#2a2e37;--sh:0 6px 24px rgba(0,0,0,.35)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111318;--card:#1a1d24;--tx:#e6e8ec;--mut:#9aa1ad;--bd:#2a2e37;--sh:0 6px 24px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1{font-size:24px;margin:0}h2,h3{margin:0 0 10px}
+#side{position:fixed;inset:0 auto 0 0;width:232px;background:var(--card);border-right:1px solid var(--bd);padding:calc(20px + env(safe-area-inset-top,0px)) 14px 20px;display:flex;flex-direction:column;gap:6px}
+.logo{font-weight:700;font-size:20px;padding:4px 10px 18px}
+#side a,#bnav a{color:var(--mut);text-decoration:none;padding:10px 12px;border-radius:8px}
+#side a:hover{background:var(--bg)}
+#side a.on{background:var(--bg);color:var(--pri);font-weight:600}
+main{margin-left:232px;padding:24px;max-width:1200px}
+#bnav{display:none;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around;z-index:20}
+#bnav a{display:flex;flex-direction:column;align-items:center;font-size:11px;padding:4px 6px}
+#bnav a.on{color:var(--pri)}
+@media(max-width:820px){#side{display:none}#bnav{display:flex}main{margin-left:0;padding:16px 14px 90px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rowb{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:14px}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;margin-bottom:0}
+
+.kpi b{font-size:28px;display:block}
+.btn{border:0;border-radius:8px;padding:9px 14px;background:var(--pri);color:#fff;font:inherit;cursor:pointer}
+.btn:hover{opacity:.9}
+.btn.gh{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}.btn.dg{background:var(--r)}.btn.sm{padding:6px 10px;font-size:13px}
+.in{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+.bar{height:9px;border-radius:9px;background:var(--bd);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px}
+.bar i.g,.pill.g{background:var(--g)}.bar i.o,.pill.o{background:var(--o)}.bar i.r,.pill.r{background:var(--r)}
+.pill{color:#fff;border-radius:20px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.gt{color:var(--g)}.ot{color:var(--o)}.rt{color:var(--r)}
+.ring{--c:var(--g);width:130px;height:130px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) var(--p),var(--bd) 0);flex:none}
+.ring.o{--c:var(--o)}.ring.r{--c:var(--r)}
+.ring div{width:100px;height:100px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:22px;font-weight:700}
+.hero{flex-direction:row;align-items:center;gap:20px;margin-bottom:14px;flex-wrap:wrap}
+.empty{text-align:center;align-items:center;padding:40px 16px}.big{font-size:46px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mut);font-weight:500;font-size:13px}
+.chart{position:relative;height:280px}
+.ov{position:fixed;inset:0;background:rgba(5,8,25,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.md{background:var(--card);border-radius:12px;padding:20px;width:100%;max-width:440px;max-height:90vh;overflow:auto}
+@keyframes pop{from{transform:scale(.95);opacity:0}}
+textarea.in{min-height:140px;font-family:monospace;font-size:12px}
+.opts{display:flex;gap:8px}.opts label{flex:1;margin:0;color:var(--tx);border:1px solid var(--bd);border-radius:11px;padding:9px;text-align:center;cursor:pointer}
+.opts input{margin-right:4px}
+#toasts{position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top,0px));z-index:99;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--card);border-left:4px solid var(--g);padding:10px 14px;border-radius:8px;border:1px solid var(--bd);max-width:300px}.toast.e{border-color:var(--r)}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+</style>
+</head>
+<body>
+<aside id="side"></aside>
+<main><div id="top"></div><div id="view"></div></main>
+<nav id="bnav"></nav>
+<div id="modal"></div><div id="toasts"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),p2=n=>String(n).padStart(2,'0');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='attendease_v1';
+const blank=()=>({subjects:[],records:[],prefs:{theme:null}});
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.subjects)&&Array.isArray(d.records)){d.prefs=d.prefs||{theme:null};return d}}catch(e){}return blank()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load(),charts=[],tf='weekly',q='',hf={sid:'',st:'',from:'',to:''};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const dstr=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const today=()=>dstr(new Date());
+const pc=n=>n.toFixed(2)+'%';
+const cls=p=>p>=75?'g':p>=65?'o':'r';
+const sn=id=>{const s=S.subjects.find(x=>x.id===id);return s?s.name:'Unknown'};
+function st(sid){let a=0,m=0;S.records.forEach(r=>{if(r.sid!==sid)return;if(r.status==='present')a++;else if(r.status==='absent')m++});const c=a+m;return{a,m,c,p:c?a/c*100:0}}
+const f=(a,c)=>c?a/c*100:0;
+function need(a,c,t){if(a*100>=t*c)return 0;if(t>=100)return Infinity;return Math.ceil((t*c-100*a)/(100-t))}
+function canMiss(a,c,t){if(t<=0)return Infinity;return Math.max(0,Math.floor(100*a/t)-c)}
+function plan(a,c,t){
+  if(!c)return{ok:null,msg:'No classes recorded yet.'};
+  if(a*100>=t*c){const y=canMiss(a,c,t);return{ok:true,msg:'Safe. You can miss '+y+' more class'+(y===1?'':'es')+' and stay at or above '+t+'%.'}}
+  const n=need(a,c,t);
+  return{ok:false,msg:isFinite(n)?'Below target. Attend the next '+n+' class'+(n===1?'':'es')+' in a row to reach '+t+'%.':'A target of 100% can no longer be reached.'}
+}
+function toast(m,t){const e=document.createElement('div');e.className='toast'+(t==='e'?' e':'');e.textContent=m;$('#toasts').appendChild(e);setTimeout(()=>e.remove(),3200)}
+function modal(h){$('#modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeM()"><div class="md">'+h+'</div></div>'}
+function closeM(){$('#modal').innerHTML=''}
+let _cf=null;
+function confirmM(msg,fn){_cf=fn;modal('<h3>Please confirm</h3><p>'+esc(msg)+'</p><div class="row"><button class="btn gh" onclick="closeM()">Cancel</button><button class="btn dg" onclick="closeM();_cf()">Confirm</button></div>')}
+/* theme */
+function applyTheme(){const t=S.prefs.theme;if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
+function toggleTheme(){const dark=S.prefs.theme?S.prefs.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;S.prefs.theme=dark?'light':'dark';save();applyTheme();render()}
+/* subjects */
+function subjForm(id){
+  const s=id?S.subjects.find(x=>x.id===id):{name:'',faculty:'',target:75};
+  modal('<h3>'+(id?'Edit':'Add')+' subject</h3><label>Subject name *</label><input class="in" id="sf1" value="'+esc(s.name)+'" placeholder="e.g. Mathematics"><label>Faculty name (optional)</label><input class="in" id="sf2" value="'+esc(s.faculty)+'"><label>Minimum required attendance (%)</label><input class="in" id="sf3" type="number" min="1" max="100" value="'+s.target+'"><div class="row" style="margin-top:14px"><button class="btn" onclick="saveSubj(\''+(id||'')+'\')">Save</button><button class="btn gh" onclick="closeM()">Cancel</button></div>');
+}
+function saveSubj(id){
+  const name=$('#sf1').value.trim(),faculty=$('#sf2').value.trim(),target=+$('#sf3').value;
+  if(!name)return toast('Please enter a subject name','e');
+  if(!(target>=1&&target<=100))return toast('Target must be between 1 and 100','e');
+  if(S.subjects.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase()))return toast('That subject already exists','e');
+  if(id){const s=S.subjects.find(x=>x.id===id);Object.assign(s,{name,faculty,target})}else S.subjects.push({id:uid(),name,faculty,target});
+  save();closeM();render();toast(id?'Subject updated':'Subject added');
+}
+function delSubj(id){confirmM('Delete "'+sn(id)+'" and all of its attendance records?',()=>{S.subjects=S.subjects.filter(x=>x.id!==id);S.records=S.records.filter(r=>r.sid!==id);save();render();toast('Subject deleted')})}
+function setTarget(id,v){S.subjects.find(x=>x.id===id).target=+v;save();render();toast('Target updated')}
+/* records */
+function markForm(sid,rid){
+  const r=rid?S.records.find(x=>x.id===rid):{date:today(),status:'present'};
+  const o=(v,l)=>'<label><input type="radio" name="rs" value="'+v+'"'+(r.status===v?' checked':'')+'>'+l+'</label>';
+  modal('<h3>'+(rid?'Edit record':'Mark attendance')+'</h3><p class="mut">'+esc(sn(sid))+'</p><label>Class date</label><input class="in" id="rd" type="date" value="'+r.date+'"><label>Status</label><div class="opts">'+o('present','Present')+o('absent','Absent')+o('cancelled','Cancelled')+'</div><p class="mut sm">Cancelled classes are not counted. One record per subject per day.</p><div class="row"><button class="btn" onclick="saveRec(\''+sid+'\',\''+(rid||'')+'\')">Save</button><button class="btn gh" onclick="closeM()">Cancel</button></div>');
+}
+function saveRec(sid,rid){
+  const date=$('#rd').value,chk=document.querySelector('input[name=rs]:checked'),status=chk?chk.value:'present';
+  if(!date)return toast('Pick a date','e');
+  if(S.records.some(r=>r.sid===sid&&r.date===date&&r.id!==rid))return toast('A record already exists for this subject on that date. Edit it in History.','e');
+  if(rid){const r=S.records.find(x=>x.id===rid);r.date=date;r.status=status}else S.records.push({id:uid(),sid,date,status});
+  save();closeM();render();toast(rid?'Record updated':'Attendance saved');
+}
+function delRec(id){confirmM('Delete this attendance record?',()=>{S.records=S.records.filter(r=>r.id!==id);save();render();toast('Record deleted')})}
+/* views */
+const NAV=[['dashboard','','Dashboard'],['subjects','','Subjects'],['planner','','Planner'],['analytics','','Analytics'],['history','','History'],['data','','Data']];
+const bar=p=>'<div class="bar"><i class="'+cls(p)+'" style="width:'+Math.min(100,p)+'%"></i></div>';
+const empty=()=>'<div class="card empty"><h2>Welcome to AttendEase</h2><p class="mut">Add your first subject to start tracking attendance, or load sample data to explore.</p><div class="row"><button class="btn" onclick="subjForm()">Add subject</button><button class="btn gh" onclick="sample()">Load sample data</button></div></div>';
+const kpi=(l,v,c)=>'<div class="card kpi"><span class="mut sm">'+l+'</span><b class="'+(c||'')+'">'+v+'</b></div>';
+const V={};
+V.dashboard=()=>{
+  if(!S.subjects.length)return empty();
+  let a=0,m=0;S.subjects.forEach(s=>{const x=st(s.id);a+=x.a;m+=x.m});
+  const c=a+m,p=f(a,c),low=S.subjects.filter(s=>{const x=st(s.id);return x.c&&x.p<75}).length;
+  const stat=!c?'No data yet':p>=75?'On track':p>=65?'At risk':'Critical';
+  return '<div class="card hero"><div class="ring '+cls(p)+'" style="--p:'+Math.min(100,p)+'%"><div>'+(c?p.toFixed(1)+'%':'—')+'</div></div><div><h2>Overall attendance</h2><span class="pill '+(c?cls(p):'o')+'">'+stat+'</span><p class="mut">Green 75% or above, orange 65–74.99%, red below 65%.</p></div></div>'
+  +'<div class="grid">'+kpi('Total subjects',S.subjects.length)+kpi('Classes conducted',c)+kpi('Classes attended',a,'gt')+kpi('Classes missed',m,'rt')+kpi('Subjects below 75%',low,low?'rt':'gt')+'</div>'
+  +'<h3>Subjects</h3><div class="cards">'+S.subjects.map(s=>{const x=st(s.id);return '<div class="card"><div class="rowb"><b>'+esc(s.name)+'</b><span class="pill '+(x.c?cls(x.p):'o')+'">'+(x.c?pc(x.p):'—')+'</span></div>'+bar(x.p)+'<span class="mut sm">'+esc(plan(x.a,x.c,s.target).msg)+'</span></div>'}).join('')+'</div>';
+};
+function subjList(){
+  const k=q.trim().toLowerCase(),l=S.subjects.filter(s=>!k||s.name.toLowerCase().includes(k)||(s.faculty||'').toLowerCase().includes(k));
+  if(!l.length)return '<div class="card empty"><p class="mut">No subjects match your search.</p></div>';
+  return '<div class="cards">'+l.map(s=>{const x=st(s.id);return '<div class="card"><div class="rowb"><div><b>'+esc(s.name)+'</b><div class="mut sm">'+esc(s.faculty||'No faculty set')+' · Target '+s.target+'%</div></div><span class="pill '+(x.c?cls(x.p):'o')+'">'+(x.c?pc(x.p):'—')+'</span></div>'+bar(x.p)+'<div class="mut sm">'+x.a+' attended · '+x.m+' missed · '+x.c+' conducted</div><div class="row"><button class="btn sm" onclick="markForm(\''+s.id+'\')">Mark</button><button class="btn sm gh" onclick="hf.sid=\''+s.id+'\';location.hash=\'history\'">History</button><button class="btn sm gh" onclick="subjForm(\''+s.id+'\')">Edit</button><button class="btn sm dg" onclick="delSubj(\''+s.id+'\')">Delete</button></div></div>'}).join('')+'</div>';
+}
+V.subjects=()=>S.subjects.length?'<input class="in" id="sq" placeholder="Search subjects…" value="'+esc(q)+'" oninput="q=this.value;$(\'#sl\').innerHTML=subjList()" style="margin-bottom:14px"><div id="sl">'+subjList()+'</div>':empty();
+V.planner=()=>{
+  if(!S.subjects.length)return empty();
+  const cards=S.subjects.map(s=>{
+    const x=st(s.id),p=plan(x.a,x.c,s.target),opts=[...new Set([65,70,75,80,85,s.target])].sort((a,b)=>a-b);
+    return '<div class="card"><div class="rowb"><b>'+esc(s.name)+'</b><span class="pill '+(x.c?cls(x.p):'o')+'">'+(x.c?pc(x.p):'—')+'</span></div><div class="rowb sm"><span class="mut">Required</span><select class="in" style="width:90px;padding:5px" onchange="setTarget(\''+s.id+'\',this.value)">'+opts.map(o=>'<option'+(o===s.target?' selected':'')+'>'+o+'</option>').join('')+'</select></div>'
+    +'<div class="'+(p.ok===true?'gt':p.ok===false?'rt':'mut')+'"><b>'+(p.ok===true?'Safe':p.ok===false?'Below target':'No data')+'</b></div><div class="sm">'+esc(p.msg)+'</div>'
+    +(x.c?'<div class="mut sm">If you attend the next 5: '+pc(f(x.a+5,x.c+5))+'<br>If you miss the next 1: '+pc(f(x.a,x.c+1))+'</div>':'')+'</div>';
+  }).join('');
+  return '<div class="card" style="margin-bottom:14px"><h3>Future attendance calculator</h3><div class="two"><div><label>Load from subject</label><select class="in" id="cs" onchange="calcLoad()"><option value="">Custom values</option>'+S.subjects.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('')+'</select><div class="two"><div><label>Classes attended</label><input class="in" id="ca" type="number" min="0" value="16" oninput="calc()"></div><div><label>Classes conducted</label><input class="in" id="cc" type="number" min="0" value="24" oninput="calc()"></div><div><label>Attend next</label><input class="in" id="cn" type="number" min="0" value="5" oninput="calc()"></div><div><label>Miss next</label><input class="in" id="cm" type="number" min="0" value="1" oninput="calc()"></div></div><label>Required %</label><input class="in" id="ct" type="number" min="1" max="100" value="75" oninput="calc()"></div><div id="cres"></div></div></div><h3>Smart planner</h3><div class="cards">'+cards+'</div>';
+};
+function calcLoad(){const id=$('#cs').value;if(id){const x=st(id),s=S.subjects.find(z=>z.id===id);$('#ca').value=x.a;$('#cc').value=x.c;$('#ct').value=s.target}calc()}
+function calc(){
+  const a=+$('#ca').value||0,c=+$('#cc').value||0,n=Math.max(0,+$('#cn').value||0),m=Math.max(0,+$('#cm').value||0),t=+$('#ct').value||75;
+  if(a<0||c<0||a>c){$('#cres').innerHTML='<p class="rt">Attended classes cannot exceed conducted classes.</p>';return}
+  const r=(l,A,C)=>'<div class="rowb" style="padding:6px 0;border-bottom:1px solid var(--bd)"><span>'+l+'</span><b class="'+cls(f(A,C))+'t">'+(C?pc(f(A,C)):'—')+' <small class="mut">('+A+'/'+C+')</small></b></div>';
+  $('#cres').innerHTML=r('Current',a,c)+r('Attend next '+n,a+n,c+n)+r('Miss next '+m,a,c+m)+r('Attend '+n+' and miss '+m,a+n,c+n+m)+'<p class="sm">'+esc(plan(a,c,t).msg)+'</p>';
+}
+function filtered(){return S.records.filter(r=>(!hf.sid||r.sid===hf.sid)&&(!hf.st||r.status===hf.st)&&(!hf.from||r.date>=hf.from)&&(!hf.to||r.date<=hf.to)).sort((a,b)=>b.date.localeCompare(a.date))}
+V.history=()=>{
+  if(!S.records.length)return '<div class="card empty"><h3>No attendance records yet</h3><p class="mut">Mark attendance from the Subjects page and it will appear here.</p><button class="btn" onclick="location.hash=\'subjects\'">Go to subjects</button></div>';
+  const rs=filtered();
+  return '<div class="card" style="margin-bottom:14px"><div class="two"><div><label>Subject</label><select class="in" onchange="hf.sid=this.value;render()"><option value="">All subjects</option>'+S.subjects.map(s=>'<option value="'+s.id+'"'+(hf.sid===s.id?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></div><div><label>Status</label><select class="in" onchange="hf.st=this.value;render()"><option value="">All</option>'+['present','absent','cancelled'].map(v=>'<option value="'+v+'"'+(hf.st===v?' selected':'')+'>'+v+'</option>').join('')+'</select></div><div><label>From</label><input class="in" type="date" value="'+hf.from+'" onchange="hf.from=this.value;render()"></div><div><label>To</label><input class="in" type="date" value="'+hf.to+'" onchange="hf.to=this.value;render()"></div></div><button class="btn gh sm" style="align-self:flex-start" onclick="hf={sid:\'\',st:\'\',from:\'\',to:\'\'};render()">Clear filters</button></div>'
+  +'<div class="card tw"><table><tr><th>Date</th><th>Subject</th><th>Status</th><th></th></tr>'+(rs.length?rs.map(r=>'<tr><td>'+r.date+'</td><td>'+esc(sn(r.sid))+'</td><td><span class="pill '+(r.status==='present'?'g':r.status==='absent'?'r':'o')+'">'+r.status+'</span></td><td><button class="btn sm gh" onclick="markForm(\''+r.sid+'\',\''+r.id+'\')">Edit</button> <button class="btn sm dg" onclick="delRec(\''+r.id+'\')">Delete</button></td></tr>').join(''):'<tr><td colspan="4" class="mut">No records match these filters.</td></tr>')+'</table></div>';
+};
+V.analytics=()=>{
+  if(!S.records.some(r=>r.status!=='cancelled'))return '<div class="card empty"><h3>No data to chart yet</h3><p class="mut">Charts appear once you mark present or absent classes.</p></div>';
+  return '<div class="two"><div class="card"><h3>Subject-wise attendance</h3><div class="chart"><canvas id="c1"></canvas></div></div><div class="card"><h3>Present vs absent</h3><div class="chart"><canvas id="c2"></canvas></div></div></div><div class="card" style="margin-top:14px"><div class="rowb"><h3>Attendance trend</h3><div class="row"><button class="btn sm '+(tf==='weekly'?'':'gh')+'" onclick="tf=\'weekly\';render()">Weekly</button><button class="btn sm '+(tf==='monthly'?'':'gh')+'" onclick="tf=\'monthly\';render()">Monthly</button></div></div><div class="chart"><canvas id="c3"></canvas></div></div>';
+};
+function drawCharts(){
+  if(!$('#c1'))return;
+  if(typeof Chart==='undefined'){$('#view').insertAdjacentHTML('afterbegin','<p class="rt">Charts could not load. Check your internet connection.</p>');return}
+  const cs=getComputedStyle(document.documentElement);Chart.defaults.color=cs.getPropertyValue('--mut').trim()||'#888';Chart.defaults.borderColor=cs.getPropertyValue('--bd').trim()||'#ddd';
+  const C={g:'#16a34a',o:'#f59e0b',r:'#ef4444'},xs=S.subjects.map(s=>({n:s.name,...st(s.id)}));
+  let a=0,m=0;xs.forEach(x=>{a+=x.a;m+=x.m});
+  charts.push(new Chart($('#c1'),{type:'bar',data:{labels:xs.map(x=>x.n),datasets:[{label:'Attendance %',data:xs.map(x=>+x.p.toFixed(2)),backgroundColor:xs.map(x=>C[cls(x.p)]),borderRadius:8}]},options:{maintainAspectRatio:false,scales:{y:{min:0,max:100}},plugins:{legend:{display:false}}}}));
+  charts.push(new Chart($('#c2'),{type:'doughnut',data:{labels:['Present','Absent'],datasets:[{data:[a,m],backgroundColor:[C.g,C.r],borderWidth:0}]},options:{maintainAspectRatio:false,cutout:'65%'}}));
+  const g={};
+  S.records.forEach(r=>{if(r.status==='cancelled')return;let k;if(tf==='monthly')k=r.date.slice(0,7);else{const d=new Date(r.date+'T00:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));k=dstr(d)}(g[k]=g[k]||{a:0,c:0}).c++;if(r.status==='present')g[k].a++});
+  const ks=Object.keys(g).sort().slice(-12);
+  charts.push(new Chart($('#c3'),{type:'line',data:{labels:ks.map(k=>tf==='weekly'?'Wk '+k.slice(5):k),datasets:[{label:'Attendance %',data:ks.map(k=>+f(g[k].a,g[k].c).toFixed(2)),borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,.12)',fill:true,tension:.3,pointBackgroundColor:ks.map(k=>C[cls(f(g[k].a,g[k].c))]),pointRadius:5}]},options:{maintainAspectRatio:false,scales:{y:{min:0,max:100}},plugins:{legend:{display:false}}}}));
+}
+V.data=()=>'<div class="two"><div class="card"><h3>Appearance</h3><p class="mut sm">Switch between dark and light mode.</p><button class="btn" onclick="toggleTheme()">Toggle theme</button></div><div class="card"><h3>Export CSV</h3><p class="mut sm">Opens your data as CSV that you can copy or download.</p><button class="btn" onclick="exportCSV()">Export data</button></div><div class="card"><h3>Import CSV</h3><input class="in" type="file" accept=".csv,text/csv" onchange="readFile(this)"><textarea class="in" id="it" placeholder="…or paste CSV here"></textarea><button class="btn" onclick="importCSV()">Import</button></div><div class="card"><h3>Sample data</h3><p class="mut sm">Adds five demo subjects with eight weeks of attendance. Existing subjects are kept.</p><button class="btn gh" onclick="sample()">Load sample data</button></div><div class="card"><h3>Reset</h3><p class="mut sm">Erase all subjects and records from this browser.</p><button class="btn dg" onclick="resetAll()">Reset all data</button></div></div>';
+/* csv */
+function toCSV(){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',rows=[['subject','faculty','target','date','status']];
+  S.subjects.forEach(s=>{const rs=S.records.filter(r=>r.sid===s.id).sort((a,b)=>a.date.localeCompare(b.date));if(!rs.length)rows.push([s.name,s.faculty,s.target,'','']);rs.forEach(r=>rows.push([s.name,s.faculty,s.target,r.date,r.status]))});
+  return rows.map(r=>r.map(q).join(',')).join('\n');
+}
+function exportCSV(){
+  if(!S.subjects.length)return toast('Nothing to export yet','e');
+  modal('<h3>Export CSV</h3><textarea class="in" id="ex" readonly>'+esc(toCSV())+'</textarea><div class="row" style="margin-top:10px"><button class="btn" onclick="copyCSV()">Copy</button><button class="btn gh" onclick="dlCSV()">Download</button><button class="btn gh" onclick="closeM()">Close</button></div>');
+}
+function copyCSV(){const t=$('#ex');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>toast('Copied to clipboard'),()=>{});else toast(ok?'Copied to clipboard':'Press Ctrl+C to copy',ok?'':'e')}
+function dlCSV(){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([toCSV()],{type:'text/csv'}));a.download='attendease-data.csv';document.body.appendChild(a);a.click();a.remove();toast('Download started')}catch(e){toast('Download blocked. Use Copy instead.','e')}}
+function parseCSV(t){const out=[];let row=[],c='',iq=false;for(let i=0;i<t.length;i++){const ch=t[i];if(iq){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else iq=false}else c+=ch}else if(ch==='"')iq=true;else if(ch===','){row.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(c);c='';if(row.some(x=>x!==''))out.push(row);row=[]}else c+=ch}row.push(c);if(row.some(x=>x!==''))out.push(row);return out}
+function readFile(inp){const fl=inp.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{$('#it').value=r.result;toast('File loaded. Press Import.')};r.onerror=()=>toast('Could not read file','e');r.readAsText(fl)}
+function importCSV(){
+  const rows=parseCSV($('#it').value);
+  if(!rows.length)return toast('Nothing to import','e');
+  if(String(rows[0][0]).trim().toLowerCase()==='subject')rows.shift();
+  let ns=0,nr=0;
+  rows.forEach(r=>{
+    const name=(r[0]||'').trim();if(!name)return;
+    let s=S.subjects.find(x=>x.name.toLowerCase()===name.toLowerCase());
+    if(!s){const t=+r[2];s={id:uid(),name,faculty:(r[1]||'').trim(),target:t>=1&&t<=100?t:75};S.subjects.push(s);ns++}
+    const d=(r[3]||'').trim(),stt=(r[4]||'').trim().toLowerCase();
+    if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&['present','absent','cancelled'].includes(stt)&&!S.records.some(x=>x.sid===s.id&&x.date===d)){S.records.push({id:uid(),sid:s.id,date:d,status:stt});nr++}
+  });
+  save();render();toast('Imported '+ns+' subjects and '+nr+' records');
+}
+function resetAll(){confirmM('This permanently deletes all subjects, records and settings. Continue?',()=>{S=blank();save();applyTheme();location.hash='dashboard';render();toast('All data reset')})}
+function sample(){
+  const demo=[['Mathematics','Dr. Rao',.85],['Physics','Prof. Mehta',.7],['Programming','Ms. Iyer',.92],['Data Structures','Dr. Khan',.62],['English','Mr. Das',.78]];
+  demo.forEach(([n,fa,pr])=>{
+    if(S.subjects.some(x=>x.name.toLowerCase()===n.toLowerCase()))return;
+    const s={id:uid(),name:n,faculty:fa,target:75};S.subjects.push(s);
+    for(let i=56;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);if(d.getDay()===0||d.getDay()===6||Math.random()>.6)continue;const r=Math.random();S.records.push({id:uid(),sid:s.id,date:dstr(d),status:r<.06?'cancelled':r<.06+(1-.06)*pr?'present':'absent'})}
+  });
+  save();render();toast('Sample data loaded');
+}
+/* shell */
+function render(){
+  charts.forEach(c=>c.destroy());charts=[];
+  let v=location.hash.slice(1);if(!V[v])v='dashboard';
+  const links=NAV.map(([k,i,l])=>'<a href="#'+k+'" class="'+(v===k?'on':'')+'">'+i+' '+l+'</a>').join('');
+  $('#side').innerHTML='<div class="logo">AttendEase</div>'+links;
+  $('#bnav').innerHTML=NAV.map(([k,i,l])=>'<a href="#'+k+'" class="'+(v===k?'on':'')+'"><span>'+i+'</span>'+l+'</a>').join('');
+  const title=NAV.find(n=>n[0]===v)[2];
+  $('#top').innerHTML='<div class="top"><div><h1>'+title+'</h1><span class="mut sm">'+new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+'</span></div><div class="row"><button class="btn gh" onclick="toggleTheme()">Theme</button><button class="btn" onclick="subjForm()">+ Subject</button></div></div>';
+  $('#view').innerHTML=V[v]();
+  if(v==='planner'&&$('#cres'))calc();
+  if(v==='analytics')drawCharts();
+}
+applyTheme();
+addEventListener('hashchange',()=>{closeM();render()});
+render();
+</script>
+</body>
+</html>
